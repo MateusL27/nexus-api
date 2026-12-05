@@ -1,14 +1,13 @@
-package nexus_api.repositoryTeste;
+package nexus_api.repository;
 
 import nexus_api.model.Usuario;
-import nexus_api.repository.UsuarioRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -17,11 +16,11 @@ import static org.junit.jupiter.api.Assertions.*;
 public class UsuarioRepositoryTest {
 
     private static final String NOME_PADRAO = "Mateus Silva";
-    private static final String EMAIL_PADRAO = "mateus123@gmail.com";
+    private static final String EMAIL_PADRAO = "teste.repo.mateus@gmail.com";
     private static final String CPF_PADRAO = "55555555555";
     private static final String SENHA_PADRAO = "mateus123";
 
-    private static final String EMAIL_INEXISTENTE = "naoexiste@gmail.com";
+    private static final String EMAIL_INEXISTENTE = "naoexiste.teste@gmail.com";
     private static final String CPF_INEXISTENTE = "99999999999";
     @Autowired
     UsuarioRepository usuarioRepository;
@@ -97,10 +96,10 @@ public class UsuarioRepositoryTest {
     void deveRetornarApenasUsuariosAtivos() {
         salvarUsuarioAtivoEInativo();
 
-        List<Usuario> ativos = usuarioRepository.findByAtivo(true);
+        Page<Usuario> ativos = usuarioRepository.findByAtivo(true, PageRequest.of(0, 10));
 
-        assertFalse(ativos.isEmpty());
-        assertTrue(ativos.stream().allMatch(Usuario::isAtivo));
+        assertFalse(ativos.getContent().isEmpty());
+        assertTrue(ativos.getContent().stream().allMatch(Usuario::isAtivo));
     }
 
     @Test
@@ -108,10 +107,10 @@ public class UsuarioRepositoryTest {
     void deveRetornarApenasUsuariosInativos() {
         salvarUsuarioAtivoEInativo();
 
-        List<Usuario> inativos = usuarioRepository.findByAtivo(false);
+        Page<Usuario> inativos = usuarioRepository.findByAtivo(false, PageRequest.of(0, 10));
 
-        assertFalse(inativos.isEmpty());
-        assertTrue(inativos.stream().noneMatch(Usuario::isAtivo));
+        assertFalse(inativos.getContent().isEmpty());
+        assertTrue(inativos.getContent().stream().noneMatch(Usuario::isAtivo));
     }
 
     @Test
@@ -119,18 +118,18 @@ public class UsuarioRepositoryTest {
     void deveRetornarUsuariosPorNomeIgnorandoCase() {
         usuarioRepository.saveAndFlush(novoUsuario());
 
-        List<Usuario> encontrados = usuarioRepository.findByNomeContainingIgnoreCase("mateus");
+        Page<Usuario> encontrados = usuarioRepository.findByNomeContainingIgnoreCase("mateus", PageRequest.of(0, 10));
 
-        assertFalse(encontrados.isEmpty());
-        assertTrue(encontrados.stream().anyMatch(u -> EMAIL_PADRAO.equals(u.getEmail())));
+        assertFalse(encontrados.getContent().isEmpty());
+        assertTrue(encontrados.getContent().stream().anyMatch(u -> EMAIL_PADRAO.equals(u.getEmail())));
     }
 
     @Test
     @DisplayName("Deve retornar lista vazia quando nenhum nome corresponder ao filtro")
     void deveRetornarListaVaziaQuandoNomeNaoCorresponder() {
-        List<Usuario> encontrados = usuarioRepository.findByNomeContainingIgnoreCase("NomeQueNaoExisteXYZ");
+        Page<Usuario> encontrados = usuarioRepository.findByNomeContainingIgnoreCase("NomeQueNaoExisteXYZ", PageRequest.of(0, 10));
 
-        assertTrue(encontrados.isEmpty());
+        assertTrue(encontrados.getContent().isEmpty());
     }
 
     private void salvarUsuarioAtivoEInativo() {
