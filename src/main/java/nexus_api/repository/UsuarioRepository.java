@@ -2,8 +2,9 @@ package nexus_api.repository;
 
 
 import nexus_api.model.Usuario;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -17,7 +18,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, UUID> {
 
     Optional<Usuario> findByCpf(String cpf);
 
-    List<Usuario> findByAtivo(boolean ativo);
+    Page<Usuario> findByAtivo(boolean ativo, Pageable pageable);
 
-    List<Usuario> findByNomeContainingIgnoreCase(String nome);
+    Page<Usuario> findByNomeContainingIgnoreCase(String nome, Pageable pageable);
 }

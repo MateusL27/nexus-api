@@ -45,7 +45,7 @@ public class Produto {
     @Column(name = "sku", nullable = false, unique = true)
     private String sku;
 
-    @Column(name = "estoque")
+    @Column(name = "estoque", nullable = false)
     private int estoque;
 
     @Column(name = "ativo", columnDefinition = "BOOLEAN DEFAULT TRUE")
